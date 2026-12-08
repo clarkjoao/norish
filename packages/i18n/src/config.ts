@@ -15,8 +15,10 @@
 /**
  * Default locale used as ultimate fallback when no locale is set.
  * The actual default locale for the instance is configured in the database.
+ * A household cooks in its own language, so Norish ships Portuguese as the
+ * out-of-the-box answer; an instance overrides it with `DEFAULT_LOCALE`.
  */
-export const DEFAULT_LOCALE = "en";
+export const DEFAULT_LOCALE = "pt-BR";
 
 /**
  * Type for any valid locale code.

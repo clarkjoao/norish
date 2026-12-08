@@ -96,6 +96,15 @@
       "description": "Stáhněte všechny recepty, ke kterým máte přístup.",
       "button": "Exportovat"
     },
+    "install": {
+      "title": "Nainstalovat jako aplikaci",
+      "description": "Norish běží z domovské obrazovky a drží recepty po ruce i offline.",
+      "button": "Nainstalovat",
+      "installed": "Norish je na tomto zařízení nainstalován.",
+      "installedDescription": "Používáte nainstalovanou aplikaci.",
+      "iosInstructions": "V telefonu otevřete nabídku Sdílet v prohlížeči a zvolte „Přidat na plochu“.",
+      "desktopInstructions": "V Chrome nebo Edge zvolte Nainstalovat v nabídce aplikace v adresním řádku."
+    },
     "siteAuthTokens": {
       "title": "Přihlašovací údaje webů",
       "description": "Hlavičky a soubory cookie odesílané při importu z webů, které vyžadují přihlášení, například Instagram nebo Facebook.",

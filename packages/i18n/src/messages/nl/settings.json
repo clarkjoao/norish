@@ -96,6 +96,15 @@
       "description": "Download alle recepten die je kunt zien.",
       "button": "Exporteren"
     },
+    "install": {
+      "title": "Installeren als app",
+      "description": "Norish draait vanaf je beginscherm en houdt je recepten offline bij de hand.",
+      "button": "Installeren",
+      "installed": "Norish is op dit apparaat geïnstalleerd.",
+      "installedDescription": "Je gebruikt de geïnstalleerde app.",
+      "iosInstructions": "Open op een telefoon het deelmenu van de browser en kies “Zet op beginscherm”.",
+      "desktopInstructions": "Kies in Chrome of Edge Installeren in het app-menu van de adresbalk."
+    },
     "siteAuthTokens": {
       "title": "Site-authenticatietokens",
       "description": "Headers of cookies om mee te sturen bij het importeren van sites waarvoor je moet inloggen, zoals Instagram of Facebook.",

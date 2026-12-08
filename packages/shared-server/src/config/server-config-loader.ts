@@ -487,7 +487,7 @@ export function buildLocaleConfigFromEnv(): I18nLocaleConfig {
     .map(([code]) => code);
 
   if (!enabledLocales.includes(config.defaultLocale)) {
-    config.defaultLocale = enabledLocales[0] || "en";
+    config.defaultLocale = enabledLocales[0] || DEFAULT_LOCALE;
   }
 
   return config;

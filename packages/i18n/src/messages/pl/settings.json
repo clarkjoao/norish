@@ -96,6 +96,15 @@
       "description": "Pobierz wszystkie widoczne dla Ciebie przepisy.",
       "button": "Eksportuj"
     },
+    "install": {
+      "title": "Zainstaluj jako aplikację",
+      "description": "Norish działa z ekranu głównego i trzyma przepisy pod ręką także offline.",
+      "button": "Zainstaluj",
+      "installed": "Norish jest zainstalowany na tym urządzeniu.",
+      "installedDescription": "Używasz zainstalowanej aplikacji.",
+      "iosInstructions": "Na telefonie otwórz menu udostępniania przeglądarki i wybierz „Dodaj do ekranu głównego”.",
+      "desktopInstructions": "W Chrome lub Edge wybierz Zainstaluj z menu aplikacji na pasku adresu."
+    },
     "siteAuthTokens": {
       "title": "Tokeny uwierzytelniania stron",
       "description": "Nagłówki lub cookies wysyłane przy imporcie ze stron wymagających logowania, takich jak Instagram czy Facebook.",

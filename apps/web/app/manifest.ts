@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 
+import { getLocale, getTranslations } from "next-intl/server";
+
 import { addBasePath, APP_ROOT } from "@norish/shared/lib/base-path";
 import { siteConfig } from "@norish/web/config/site";
 
@@ -10,14 +12,37 @@ const SCREENSHOTS = [
   { name: "calendar", label: "Meal calendar" },
 ];
 
-export default function manifest(): MetadataRoute.Manifest {
+/** The three screens a shopper opens from the home screen, in the reader's language. */
+const SHORTCUTS = [
+  { key: "home", path: "/" },
+  { key: "groceries", path: "/groceries" },
+  { key: "calendar", path: "/calendar" },
+] as const;
+
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const locale = await getLocale();
+  const t = await getTranslations("navbar.nav");
+  const shortcutLabel: Record<(typeof SHORTCUTS)[number]["key"], string> = {
+    home: t("home"),
+    groceries: t("groceries"),
+    calendar: t("calendar"),
+  };
+
   return {
+    // `id` pins the installed app to one identity, so a changed start_url
+    // updates it rather than installing a second copy beside it.
+    id: addBasePath("/"),
     name: siteConfig.name,
     short_name: siteConfig.name,
     description: siteConfig.description,
+    lang: locale,
     start_url: APP_ROOT,
     scope: APP_ROOT,
     display: "standalone",
+    shortcuts: SHORTCUTS.map(({ key, path }) => ({
+      name: shortcutLabel[key],
+      url: addBasePath(path),
+    })),
     background_color: "#F8F3E7",
     // Shown by the richer install sheet: "wide" on desktop, "narrow" on phones.
     // Each form factor keeps one aspect ratio, or Chrome drops the set.

@@ -5,19 +5,26 @@ import { useLocale, useTranslations } from "next-intl";
 
 import type { PricedLine } from "@norish/shared-react/groceries";
 import { useGroceryPrice } from "@norish/shared-react/groceries";
-import { formatShelfPrice } from "@norish/shared/lib/format-price";
+import { formatShelfPrice, formatToBuy } from "@norish/shared/lib/format-price";
+import { packSizeOf } from "@norish/shared/lib/pack-size";
+
+import { usePackSizeWords } from "@/features/groceries/hooks/use-pack-size-words";
 
 import { SalePrice } from "./sale-price";
 
 /**
  * What this row costs at its Store, in two quiet lines: the Line Cost with
  * the purchase arithmetic beside it, `€4.38 (2 × €2.19)`, and the product
- * that price is for. A phone's row has room for the Line Cost alone; the rest
- * is in the grocery's panel. On a Sale the money line reads the way a shelf tag
+ * that price is for. On a Sale the money line reads the way a shelf tag
  * does: the regular Line Cost struck through, the new one beside it like any
  * other price, the shop's own words for the deal as its title.
  * Where the amount could not be reconciled with the pack, a note that one
  * pack was counted.
+ *
+ * What to buy is said for every screen size: a recipe asking 160 g of pasta
+ * is bought as `1 × 200 g`, the pack the shop sells, so a phone's row answers
+ * the question the shopper is standing in the aisle with. Only the money
+ * arithmetic is a phone's to drop.
  *
  * While the Store is still being asked, a loader where the price would be
  * and no words: waiting must read as waiting and not as failure.
@@ -26,6 +33,7 @@ export function GroceryPrice({ line }: { line: PricedLine }) {
   const price = useGroceryPrice(line);
   const locale = useLocale();
   const t = useTranslations("groceries.price");
+  const packWords = usePackSizeWords();
 
   if (price.status === "none") return null;
   if (price.status === "pending") {
@@ -40,6 +48,9 @@ export function GroceryPrice({ line }: { line: PricedLine }) {
   const regularWords =
     regularCost === null ? null : formatShelfPrice(locale, regularCost, product.currency);
   const detail = `${new Intl.NumberFormat(locale, { maximumFractionDigits: 3 }).format(cost.purchaseAmount)} × ${formatShelfPrice(locale, product.price, product.currency)}`;
+  const pack = packSizeOf(product);
+  // What the shopper puts in the basket, which is not what the recipe asks for.
+  const toBuy = formatToBuy(cost, pack, packWords);
 
   return (
     <span
@@ -72,6 +83,11 @@ export function GroceryPrice({ line }: { line: PricedLine }) {
           {` (${detail})`}
         </span>
       </span>
+      {toBuy && (
+        <span className="text-muted w-full truncate text-xs" data-testid="grocery-to-buy">
+          {toBuy}
+        </span>
+      )}
       <span
         className="text-muted hidden w-full truncate text-xs sm:block"
         data-testid="grocery-product"
@@ -80,10 +96,11 @@ export function GroceryPrice({ line }: { line: PricedLine }) {
         {product.name}
       </span>
       {!cost.matched && (
-        <span className="text-muted hidden text-xs sm:block" data-testid="grocery-one-pack">
+        <span className="text-muted w-full truncate text-xs" data-testid="grocery-one-pack">
           {t("onePack")}
         </span>
       )}
     </span>
   );
 }
+

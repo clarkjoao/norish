@@ -60,17 +60,28 @@ test("serves a manifest that starts and scopes at the base path", async ({
   expect(href).toBe(`${BUILT_BASE_PATH}/manifest.webmanifest`);
 
   const manifest = (await (await page.request.get(at("/manifest.webmanifest"))).json()) as {
+    id: string;
+    lang: string;
     start_url: string;
     scope: string;
+    shortcuts: Array<{ name: string; url: string }>;
     icons: Array<{ src: string }>;
     screenshots: Array<{ src: string }>;
   };
 
   expect(manifest.start_url).toBe(BUILT_BASE_PATH);
   expect(manifest.scope).toBe(BUILT_BASE_PATH);
+  // One identity, under the base path, so an update replaces the install rather than adds one.
+  expect(manifest.id).toBe(`${BUILT_BASE_PATH}/`);
 
   for (const { src } of [...manifest.icons, ...manifest.screenshots]) {
     expect(src.startsWith(`${BUILT_BASE_PATH}/`)).toBe(true);
+  }
+
+  // Long-press shortcuts reach the same screens through the base path.
+  expect(manifest.shortcuts.length).toBeGreaterThan(0);
+  for (const { url } of manifest.shortcuts) {
+    expect(url.startsWith(`${BUILT_BASE_PATH}/`)).toBe(true);
   }
 });
 

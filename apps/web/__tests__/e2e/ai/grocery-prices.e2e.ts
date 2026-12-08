@@ -295,6 +295,24 @@ test("a grocery dragged into another Store is priced there, on the list", async 
   });
 });
 
+test("a phone says what to buy too: 100 g of an 800 g loaf is one pack", async () => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  try {
+    await page.goto("/groceries");
+    await addGroceryToShop("100 g bruin brood", "bruin brood");
+
+    const row = rowFor(page, "bruin brood");
+
+    await expect(row.getByTestId("grocery-price")).toBeVisible({ timeout: 60_000 });
+    // A phone's row answers the aisle's question: the pack the shop sells,
+    // even though the pack arithmetic beside the money is a desktop's.
+    await expect(row.getByTestId("grocery-to-buy")).toBeVisible();
+    await expect(row.getByTestId("grocery-to-buy")).toHaveText("1 × 800 g");
+  } finally {
+    await page.setViewportSize({ width: 1280, height: 900 });
+  }
+});
+
 test("700 g of a 500 g pack is two packs, on the row and at the heading", async () => {
   await page.goto("/groceries");
   // A name no other scenario uses, whose shop answers with one product of a

@@ -96,6 +96,15 @@
       "description": "Lataa kaikki näkemäsi reseptit.",
       "button": "Vie"
     },
+    "install": {
+      "title": "Asenna sovelluksena",
+      "description": "Norish käynnistyy aloitusnäytöltä ja pitää reseptit käden ulottuvilla offline-tilassa.",
+      "button": "Asenna",
+      "installed": "Norish on asennettu tähän laitteeseen.",
+      "installedDescription": "Käytät asennettua sovellusta.",
+      "iosInstructions": "Avaa puhelimessa selaimen jakovalikko ja valitse ”Lisää aloitusnäytölle”.",
+      "desktopInstructions": "Valitse Chromessa tai Edgessä Asenna osoitepalkin sovellusvalikosta."
+    },
     "siteAuthTokens": {
       "title": "Sivustojen tunnistautumistunnisteet",
       "description": "Otsakkeet tai evästeet, jotka lähetetään tuotaessa kirjautumista vaativilta sivustoilta, kuten Instagram tai Facebook.",

@@ -96,6 +96,15 @@
       "description": "Download alle de opskrifter, du kan se.",
       "button": "Eksportér"
     },
+    "install": {
+      "title": "Installer som app",
+      "description": "Norish kører fra startskærmen og holder opskrifterne ved hånden offline.",
+      "button": "Installer",
+      "installed": "Norish er installeret på denne enhed.",
+      "installedDescription": "Du bruger den installerede app.",
+      "iosInstructions": "Åbn browserens delingsmenu på en telefon, og vælg »Føj til hjemmeskærm«.",
+      "desktopInstructions": "Vælg Installer i appmenuen i adresselinjen i Chrome eller Edge."
+    },
     "siteAuthTokens": {
       "title": "Websteds-godkendelsestokens",
       "description": "Headere eller cookies, der sendes ved import fra websteder, der kræver login, f.eks. Instagram eller Facebook.",

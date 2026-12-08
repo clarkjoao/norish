@@ -96,6 +96,15 @@
       "description": "Last ned alle oppskriftene du kan se.",
       "button": "Eksporter"
     },
+    "install": {
+      "title": "Installer som app",
+      "description": "Norish kjører fra hjemskjermen og holder oppskriftene tilgjengelig uten nett.",
+      "button": "Installer",
+      "installed": "Norish er installert på denne enheten.",
+      "installedDescription": "Du bruker den installerte appen.",
+      "iosInstructions": "Åpne delingsmenyen i nettleseren på en telefon og velg «Legg til på hjemskjermen».",
+      "desktopInstructions": "Velg Installer i appmenyen i adressefeltet i Chrome eller Edge."
+    },
     "siteAuthTokens": {
       "title": "Nettstedsautentiseringstokens",
       "description": "Headere eller informasjonskapsler som sendes ved import fra nettsteder som krever innlogging, f.eks. Instagram eller Facebook.",

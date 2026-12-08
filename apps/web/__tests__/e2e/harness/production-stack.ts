@@ -503,6 +503,9 @@ export class ProductionStack {
       ALLOW_PRIVATE_ADDRESSES: "true",
       // Every bundled language, whatever a developer's own env file enables.
       ENABLED_LOCALES: "",
+      // The suite asserts English labels, so the server's default language is
+      // stated rather than inherited from the shipped one.
+      DEFAULT_LOCALE: "en",
       ...this.options.environment,
     };
   }

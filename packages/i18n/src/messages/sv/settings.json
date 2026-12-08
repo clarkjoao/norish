@@ -96,6 +96,15 @@
       "description": "Ladda ner alla recept du har tillgång till.",
       "button": "Exportera"
     },
+    "install": {
+      "title": "Installera som app",
+      "description": "Norish körs från hemskärmen och håller recepten till hands offline.",
+      "button": "Installera",
+      "installed": "Norish är installerat på den här enheten.",
+      "installedDescription": "Du använder den installerade appen.",
+      "iosInstructions": "Öppna webbläsarens delningsmeny på en telefon och välj ”Lägg till på hemskärmen”.",
+      "desktopInstructions": "Välj Installera i appmenyn i adressfältet i Chrome eller Edge."
+    },
     "siteAuthTokens": {
       "title": "Autentiseringstoken för webbplatser",
       "description": "HTTP-headrar eller kakor som skickas vid import från webbplatser som kräver inloggning, till exempel Instagram eller Facebook.",

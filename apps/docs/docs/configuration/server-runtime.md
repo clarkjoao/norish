@@ -239,12 +239,12 @@ Choose languages under **General** in admin settings or set them in Compose.
 
 | Variable          | Description                             | Default       |
 | ----------------- | --------------------------------------- | ------------- |
-| `DEFAULT_LOCALE`  | Instance default locale                 | `en`          |
+| `DEFAULT_LOCALE`  | Instance default locale                 | `pt-BR`       |
 | `ENABLED_LOCALES` | Comma-separated list of enabled locales | (all enabled) |
 
 ```yaml title="docker-compose.yml (environment)"
-DEFAULT_LOCALE: en
-ENABLED_LOCALES: en,nl,no
+DEFAULT_LOCALE: pt-BR
+ENABLED_LOCALES: pt-BR,en,nl
 ```
 
 See the [supported language codes](https://github.com/norish-recipes/Norish/blob/main/packages/i18n/src/locales.ts).

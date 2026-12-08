@@ -265,8 +265,8 @@ const ServerConfigFields = z.object({
   VALKEY_URL: isBuild ? z.url().default("valkey://localhost:6379") : z.url(),
 
   // Internationalization
-  // If invalid locale is specified, falls back to 'en'
-  DEFAULT_LOCALE: z.string().default("en"),
+  // If invalid locale is specified, falls back to DEFAULT_LOCALE
+  DEFAULT_LOCALE: z.string().default("pt-BR"),
   // If not set, all available locales are enabled
   // Can be overridden by admin UI settings stored in database
   ENABLED_LOCALES: commaSeparatedList,

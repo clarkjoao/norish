@@ -7,6 +7,7 @@ import ApiTokenCard from "./components/api-token-card";
 import ArchiveExportCard from "./components/archive-export-card";
 import ArchiveImportCard from "./components/archive-import-card";
 import DangerZoneCard from "./components/danger-zone-card";
+import InstallAppCard from "./components/install-app-card";
 import PreferencesCard from "./components/preferences-card";
 import ProfileCard from "./components/profile-card";
 import ShareLinksCard from "./components/share-links-card";
@@ -29,6 +30,7 @@ export function AccountScreen() {
       <SiteAuthTokensCard />
       <ArchiveImportCard />
       <ArchiveExportCard />
+      <InstallAppCard />
       <DangerZoneCard />
     </div>
   );

@@ -1,3 +1,4 @@
+import type { LineCost } from "@norish/shared/lib/line-cost";
 import type { PackSize } from "@norish/shared/lib/pack-size";
 import { formatAmountAsDecimal } from "@norish/shared/lib/format-amount";
 import { unitLabel } from "@norish/shared/lib/units";
@@ -31,4 +32,31 @@ export function formatPackSize(pack: PackSize, words: PackSizeWords): string {
   if (pack.byWeight) return words.per(pack.quantity === 1 ? unit : `${quantity} ${unit}`);
 
   return `${quantity} ${unit}`;
+}
+
+/** What a Pack Size needs to say what to buy: its own words, plus the template for several packs. */
+export interface ToBuyWords extends PackSizeWords {
+  /** "{count} × {size}", as a row says two packs of 500 g. */
+  packs: (count: number, size: string) => string;
+}
+
+/**
+ * What to put in the basket, which is not what the recipe asks for: a recipe's
+ * 160 g of pasta is bought as the one 200 g pack the shop sells. A product
+ * sold loose is bought to the gram, so its weight is the answer; a product
+ * with no Pack Size has nothing to count against, and its row's own amount
+ * already says what to buy.
+ */
+export function formatToBuy(
+  cost: Pick<LineCost, "packs" | "quantity">,
+  pack: PackSize | null,
+  words: ToBuyWords
+): string | null {
+  if (cost.quantity) {
+    const { amount, unit } = cost.quantity;
+
+    return `${formatAmountAsDecimal(amount, unit)} ${unitLabel(unit)}`;
+  }
+
+  return pack ? words.packs(cost.packs, formatPackSize(pack, words)) : null;
 }

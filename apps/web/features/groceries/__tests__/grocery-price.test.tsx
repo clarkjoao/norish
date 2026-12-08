@@ -32,6 +32,14 @@ vi.mock("@/hooks/use-unit-formatter", () => ({
   }),
 }));
 
+vi.mock("@/features/groceries/hooks/use-pack-size-words", () => ({
+  usePackSizeWords: () => ({
+    per: (unit: string) => `per ${unit}`,
+    pieces: (count: number) => (count === 1 ? "piece" : "pieces"),
+    packs: (count: number, size: string) => `${count} × ${size}`,
+  }),
+}));
+
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string, params?: Record<string, unknown>) =>
     key === "packs" ? `${params?.count} × ${params?.size}` : key,
@@ -184,6 +192,57 @@ describe("GroceryPrice", () => {
     expect(screen.queryByTestId("grocery-sale")).not.toBeInTheDocument();
     expect(screen.queryByTestId("grocery-regular-cost")).not.toBeInTheDocument();
     expect(screen.getByTestId("grocery-line-cost")).toHaveTextContent(/^€2\.95 \(1 × €2\.95\)$/);
+  });
+
+  it("says what to buy, not what the recipe asks for: 160 g of pasta is one 200 g pack", () => {
+    link(
+      "macarrão",
+      product({
+        id: "p-macarrao",
+        name: "Macarrão espaguete",
+        price: 2.19,
+        size: "200 g",
+        packQuantity: 200,
+        packUnit: "gram",
+      })
+    );
+    render(<GroceryPrice line={lineOf(grocery("macarrão", 160, "gram"))} />);
+
+    // A shopper cannot buy 160 g; the row answers with the pack the shop sells.
+    expect(screen.getByTestId("grocery-to-buy")).toHaveTextContent("1 × 200 g");
+    expect(screen.getByTestId("grocery-price")).toHaveAttribute("data-grocery-packs", "1");
+  });
+
+  it("counts the packs a recipe needs, and says so", () => {
+    link("macarrão", product({ id: "p-macarrao", price: 2.19, size: "200 g", packQuantity: 200 }));
+    render(<GroceryPrice line={lineOf(grocery("macarrão", 500, "gram"))} />);
+
+    expect(screen.getByTestId("grocery-to-buy")).toHaveTextContent("3 × 200 g");
+  });
+
+  it("says a weight for what is sold loose, which is bought to the gram", () => {
+    link(
+      "bananas",
+      product({
+        id: "p-bananas",
+        price: 1.99,
+        size: "per kg",
+        packQuantity: 1,
+        packUnit: "kilogram",
+        packByWeight: true,
+      })
+    );
+    render(<GroceryPrice line={lineOf(grocery("bananas", 700, "gram"))} />);
+
+    expect(screen.getByTestId("grocery-to-buy")).toHaveTextContent("700 g");
+  });
+
+  it("says nothing extra off a row whose product has no pack size", () => {
+    link("sal", product({ id: "p-sal", price: 0.99, packQuantity: null, packUnit: null }));
+    render(<GroceryPrice line={lineOf(grocery("sal", 2, "piece"))} />);
+
+    // Nothing to count against: the row's own amount is already what to buy.
+    expect(screen.queryByTestId("grocery-to-buy")).not.toBeInTheDocument();
   });
 
   it("shows a loader, and no words, while the Store is still being asked", () => {

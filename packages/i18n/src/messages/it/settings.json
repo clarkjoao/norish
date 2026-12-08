@@ -96,6 +96,15 @@
       "description": "Scarica tutte le ricette che puoi vedere.",
       "button": "Esporta"
     },
+    "install": {
+      "title": "Installa come app",
+      "description": "Norish parte dalla schermata iniziale e tiene le tue ricette a portata di mano offline.",
+      "button": "Installa",
+      "installed": "Norish è installato su questo dispositivo.",
+      "installedDescription": "Stai usando l'app installata.",
+      "iosInstructions": "Su un telefono, apri il menu Condividi del browser e scegli «Aggiungi alla schermata Home».",
+      "desktopInstructions": "In Chrome o Edge, scegli Installa dal menu app della barra degli indirizzi."
+    },
     "siteAuthTokens": {
       "title": "Token di autenticazione siti",
       "description": "Header o cookie da inviare quando importi da siti che richiedono l'accesso, come Instagram o Facebook.",

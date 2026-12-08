@@ -86,6 +86,16 @@ test("a reader manages API keys, site tokens, allergies and their Avatar", async
     await page.reload();
     await expect(card(page, "Allergies").getByRole("button", { name: "peanuts" })).toBeVisible();
 
+    // Norish installs from the browser: Chrome offers a button, and a browser
+    // that fires no install prompt is told where its own install lives.
+    const install = card(page, "Install as an app");
+
+    await expect(install).toBeVisible();
+    // This browser never fires `beforeinstallprompt`, so the card explains the
+    // taps rather than offering a button nothing would answer.
+    await expect(install.getByTestId("install-instructions")).toBeVisible();
+    await expect(install.getByTestId("install-button")).toHaveCount(0);
+
     // An Avatar is uploaded and removed.
     const profile = card(page, "Profile");
     const avatar = profile.getByRole("img", { name: user.name }).locator("img");
