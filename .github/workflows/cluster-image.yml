@@ -1,0 +1,65 @@
+name: Cluster Image
+
+# The image this cluster runs. It is not a release: the cluster pulls it by
+# tag from Docker Hub, and the tag names the commit it was built from.
+#
+# The build runs on GitHub's own amd64 runner, because the cluster's nodes are
+# amd64 and building that image under emulation on an arm64 machine is both
+# slow and prone to deadlocking (the upstream workflow's comment says as much).
+
+on:
+  push:
+    branches:
+      - "clarkjoao/**"
+    paths-ignore:
+      - "**/*.md"
+  workflow_dispatch:
+
+concurrency:
+  group: cluster-image-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  # The layer cache lives in GHCR; the image itself goes to Docker Hub under
+  # the DOCKERHUB_* credentials.
+  packages: write
+
+jobs:
+  build:
+    name: Build and push
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to Docker Hub
+        uses: ./tooling/github/registry-login
+        with:
+          dockerhub-username: ${{ secrets.DOCKERHUB_USERNAME }}
+          dockerhub-password: ${{ secrets.DOCKERHUB_PASSWORD }}
+
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push the image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ./docker/Dockerfile
+          platforms: linux/amd64
+          # One tag: the commit it was built from, and a moving one that always
+          # names the newest build of this branch.
+          tags: |
+            docker.io/${{ vars.DOCKERHUB_IMAGE_REPO }}:${{ github.sha }}
+            docker.io/${{ vars.DOCKERHUB_IMAGE_REPO }}:cluster
+          cache-from: type=registry,ref=ghcr.io/${{ github.repository }}-buildcache:amd64
+          cache-to: type=registry,ref=ghcr.io/${{ github.repository }}-buildcache:amd64,mode=max,image-manifest=true,oci-mediatypes=true

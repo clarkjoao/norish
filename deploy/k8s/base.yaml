@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: norish
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: norish-secrets
+  namespace: norish
+type: Opaque
+stringData:
+  POSTGRES_PASSWORD: "CHANGE_ME"
+  OBSCURA_CDP_TOKEN: "CHANGE_ME"
+  AI_API_KEY: "CHANGE_ME"
+  DATABASE_URL: "postgres://postgres:CHANGE_ME@postgres:5432/norish"
+  VALKEY_URL: "valkey://valkey:6379"
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: norish-config
+  namespace: norish
+data:
+  AUTH_URL: "https://norish.151.244.141.121.sslip.io"
+  OBSCURA_ENDPOINT: "ws://obscura:9222"
+  UPLOADS_DIR: "/app/uploads"
+  PASSWORD_AUTH_ENABLED: "true"
+  AI_ENABLED: "true"
+  AI_PROVIDER: "openai"
+  AI_MODEL: "gpt-5-mini"
+  AI_MAX_TOKENS: "12000"
+  AI_TIMEOUT_MS: "300000"
+  VIDEO_PARSING_ENABLED: "true"
+  VIDEO_MAX_LENGTH_SECONDS: "600"
+  TRANSCRIPTION_PROVIDER: "openai"
+  TRANSCRIPTION_MODEL: "whisper-1"
+  NEXT_PUBLIC_LOG_LEVEL: "debug"
+  # Portuguese is the default language, and the others the app still offers.
+  DEFAULT_LOCALE: "pt-BR"
+  ENABLED_LOCALES: "pt-BR,en,nl,no,cs,bg,ar"

@@ -359,6 +359,14 @@ _Avoid_: Network timeout (a mechanism, not the meaning), Launch timeout (the dea
 **App Shell**:
 The static assets (HTML, JS, CSS, fonts, icons) required to boot the web client without any backend response. Web only: the app's own bundle plays this part on a phone.
 
+**Worker Policy**:
+The content-security policy on the service worker's script response, which the browser applies to the worker's own global scope. It decides what the *worker* may fetch, not what the page may fetch — so a cross-origin host the worker re-fetches (the version check) must be named there, or the fetch fails with no reason to read (ADR-0046).
+_Avoid_: Page CSP (the page has its own, and this one is the worker's)
+
+**Followable Redirect**:
+A redirect a browser can act on: a real status with a readable target. The worker's answer to a document navigation must be one — an opaque redirect (status 0) reaches the browser as a network error (ADR-0046).
+_Avoid_: Opaque redirect (that is the fault, not the goal)
+
 **Offline Cache**:
 The personalized persisted copy of previously fetched server data that a client serves while Offline, kept per signed-in account. It contains at minimum the Warm Set, treats everything else as best-effort, and excludes both the mutation Outbox and the static App Shell.
 

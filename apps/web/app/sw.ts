@@ -10,6 +10,7 @@ import {
   IMAGE_CACHE_MAX_ENTRIES,
   IMAGE_CACHE_NAME,
 } from "@/lib/offline/cache-names";
+import { rebuildRedirect } from "@/lib/offline/rebuild-redirect";
 import { defaultCache, PAGES_CACHE_NAME } from "@serwist/turbopack/worker";
 import { CacheFirst, ExpirationPlugin, NetworkOnly, Serwist, Strategy } from "serwist";
 
@@ -100,6 +101,11 @@ class ReachabilityDeadlineDocuments extends Strategy {
 
     if (outcome.kind === "response") {
       clearTimeout(timer);
+
+      const redirect = await rebuildNavigationRedirect(request, outcome.response, controller.signal);
+
+      if (redirect) return redirect;
+
       if (outcome.response.ok) {
         handler.waitUntil(cacheDocument(request, outcome.response.clone()));
       }
@@ -118,6 +124,43 @@ class ReachabilityDeadlineDocuments extends Strategy {
     // handlerDidError and answers with the precached /~offline shell.
     throw new Error(`Document navigation missed the reachability deadline: ${request.url}`);
   }
+}
+
+/**
+ * A redirect the browser can follow.
+ *
+ * The document strategy hands the browser the response of its own fetch of
+ * the navigation request. A navigation request's redirect mode is "manual"
+ * (the Fetch spec), so a redirecting server answers with an opaque redirect:
+ * status 0, type "opaqueredirect", no readable headers. Handing that to the
+ * browser as the answer to a navigation is what Chrome reports as
+ * "The FetchEvent for … resulted in a network error response" — the reader
+ * sees the browser's error page instead of the login the server redirected to.
+ *
+ * The opaque response hides where the redirect pointed, so the worker asks the
+ * server again, this time without the navigate mode: the redirect is then
+ * followed and its target is readable, and the worker rebuilds a redirect the
+ * browser can follow itself.
+ *
+ * The question is asked with a HEAD, not a GET: the answer is the redirect's
+ * target alone, and a GET would render the target page twice — once for the
+ * worker's copy, which it throws away, and once for the browser's.
+ */
+async function rebuildNavigationRedirect(
+  request: Request,
+  response: Response,
+  signal: AbortSignal
+): Promise<Response | undefined> {
+  return rebuildRedirect(response, request.url, self.location.origin, (url) =>
+    fetch(
+      new Request(url, {
+        method: "HEAD",
+        credentials: "same-origin",
+        redirect: "follow",
+        signal,
+      })
+    )
+  );
 }
 
 const serwist = new Serwist({

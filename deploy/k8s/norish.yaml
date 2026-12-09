@@ -1,0 +1,204 @@
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: norish-uploads
+  namespace: norish
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 20Gi
+  storageClassName: local-path
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: norish
+  namespace: norish
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: norish
+  template:
+    metadata:
+      labels:
+        app: norish
+    spec:
+      containers:
+        - name: norish
+          image: clarkjoao/norish:cluster
+          imagePullPolicy: Always
+          env:
+            - name: AUTH_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: norish-config
+                  key: AUTH_URL
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: norish-secrets
+                  key: DATABASE_URL
+            - name: VALKEY_URL
+              valueFrom:
+                secretKeyRef:
+                  name: norish-secrets
+                  key: VALKEY_URL
+            - name: OBSCURA_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: norish-config
+                  key: OBSCURA_ENDPOINT
+            - name: OBSCURA_CDP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: norish-secrets
+                  key: OBSCURA_CDP_TOKEN
+            - name: UPLOADS_DIR
+              valueFrom:
+                configMapKeyRef:
+                  name: norish-config
+                  key: UPLOADS_DIR
+            - name: PASSWORD_AUTH_ENABLED
+              valueFrom:
+                configMapKeyRef:
+                  name: norish-config
+                  key: PASSWORD_AUTH_ENABLED
+            - name: AI_ENABLED
+              valueFrom:
+                configMapKeyRef:
+                  name: norish-config
+                  key: AI_ENABLED
+            - name: AI_PROVIDER
+              valueFrom:
+                configMapKeyRef:
+                  name: norish-config
+                  key: AI_PROVIDER
+            - name: AI_MODEL
+              valueFrom:
+                configMapKeyRef:
+                  name: norish-config
+                  key: AI_MODEL
+            - name: AI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: norish-secrets
+                  key: AI_API_KEY
+            - name: AI_MAX_TOKENS
+              valueFrom:
+                configMapKeyRef:
+                  name: norish-config
+                  key: AI_MAX_TOKENS
+            - name: AI_TIMEOUT_MS
+              valueFrom:
+                configMapKeyRef:
+                  name: norish-config
+                  key: AI_TIMEOUT_MS
+            - name: VIDEO_PARSING_ENABLED
+              valueFrom:
+                configMapKeyRef:
+                  name: norish-config
+                  key: VIDEO_PARSING_ENABLED
+            - name: VIDEO_MAX_LENGTH_SECONDS
+              valueFrom:
+                configMapKeyRef:
+                  name: norish-config
+                  key: VIDEO_MAX_LENGTH_SECONDS
+            - name: TRANSCRIPTION_PROVIDER
+              valueFrom:
+                configMapKeyRef:
+                  name: norish-config
+                  key: TRANSCRIPTION_PROVIDER
+            - name: TRANSCRIPTION_MODEL
+              valueFrom:
+                configMapKeyRef:
+                  name: norish-config
+                  key: TRANSCRIPTION_MODEL
+            - name: NEXT_PUBLIC_LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: norish-config
+                  key: NEXT_PUBLIC_LOG_LEVEL
+            # Direct env vars, not the ConfigMap: the server reads these at
+            # startup, and a ConfigMap change needs a restart to land anyway.
+            - name: DEFAULT_LOCALE
+              valueFrom:
+                configMapKeyRef:
+                  name: norish-config
+                  key: DEFAULT_LOCALE
+            - name: ENABLED_LOCALES
+              valueFrom:
+                configMapKeyRef:
+                  name: norish-config
+                  key: ENABLED_LOCALES
+          ports:
+            - containerPort: 3000
+          volumeMounts:
+            - name: uploads
+              mountPath: /app/uploads
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+            limits:
+              cpu: "2"
+              memory: "4Gi"
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health/live
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health/ready
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: uploads
+          persistentVolumeClaim:
+            claimName: norish-uploads
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: norish
+  namespace: norish
+spec:
+  ports:
+    - port: 3000
+      targetPort: 3000
+  selector:
+    app: norish
+
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: norish
+  namespace: norish
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - norish.151.244.141.121.sslip.io
+      secretName: norish-tls
+  rules:
+    - host: norish.151.244.141.121.sslip.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: norish
+                port:
+                  number: 3000

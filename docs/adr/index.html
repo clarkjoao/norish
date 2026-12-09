@@ -642,6 +642,19 @@
             surfaces refetch once the probe succeeds.
           </p>
         </li>
+        <li>
+          <a href="offline/0046-the-worker-fetches-under-its-own-policy-and-answers-navigations-with-a-followable-redirect.md"
+            >ADR-0046 &mdash; The worker fetches under its own policy, and answers navigations with
+            a redirect the browser can follow</a
+          >
+          <p>
+            The browser applies the worker script's content-security policy to the worker's own
+            global scope, so it decides what the worker may fetch; the policy names the one
+            cross-origin host the app reads. A navigation's redirect mode is &quot;manual&quot;, so
+            the worker's fetch of a navigation comes back opaque; the worker asks again without
+            that mode and rebuilds a redirect the browser can follow.
+          </p>
+        </li>
       </ul>
 
       <h2>Realtime</h2>

@@ -96,8 +96,19 @@ export default withSerwist(
               value: "no-cache, no-store, must-revalidate",
             },
             {
+              // This policy governs the worker's *global scope*, not the
+              // page's: the browser applies the response's CSP to the worker
+              // itself, so every fetch the worker makes is checked against
+              // `connect-src`. The worker re-fetches cross-origin requests
+              // (Serwist's `cross-origin` route), so a policy without
+              // `connect-src` blocks them inside the worker with a bare
+              // "Failed to fetch" — the page sees a failed load with no
+              // reason. `api.github.com` is the one cross-origin host the app
+              // reads (the version check in the user menu); the release
+              // assets it points at are same-origin.
               key: "Content-Security-Policy",
-              value: "default-src 'self'; script-src 'self'",
+              value:
+                "default-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com",
             },
           ],
         },
