@@ -56,6 +56,9 @@ jobs:
           context: .
           file: ./docker/Dockerfile
           platforms: linux/amd64
+          # Without this the build is only cached and nothing reaches the
+          # registry — the job still reports success.
+          push: true
           # One tag: the commit it was built from, and a moving one that always
           # names the newest build of this branch.
           tags: |
